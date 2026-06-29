@@ -1,9 +1,9 @@
 {
 	"name": "Nera – Complaints",
 	"slug": "nera-complaints-plugin",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"homepage": "https://github.com/Nera-Marketing/nera-complaints-plugin",
-	"download_url": "https://github.com/Nera-Marketing/nera-complaints-plugin/releases/download/v1.0.0/nera-complaints-plugin-1.0.0.zip",
+	"download_url": "https://github.com/Nera-Marketing/nera-complaints-plugin/releases/download/v1.0.1/nera-complaints-plugin-1.0.1.zip",
 
 	"author": "Nera",
 	"author_homepage": "https://github.com/Nera-Marketing",
@@ -11,7 +11,7 @@
 	"requires": "6.0",
 	"tested": "6.8",
 	"requires_php": "7.4",
-	"last_updated": "2026-06-24 00:00:00",
+	"last_updated": "2026-06-29 07:26:10",
 
 	"upgrade_notice": "Shows the bundled plugin logo as the icon on the Updates and Plugins screens.",
 
