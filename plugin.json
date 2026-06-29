@@ -1,0 +1,23 @@
+{
+	"name": "Nera – Complaints",
+	"slug": "nera-complaints-plugin",
+	"version": "1.0.0",
+	"homepage": "https://github.com/Nera-Marketing/nera-complaints-plugin",
+	"download_url": "https://github.com/Nera-Marketing/nera-complaints-plugin/releases/download/v1.0.0/nera-complaints-plugin-1.0.0.zip",
+
+	"author": "Nera",
+	"author_homepage": "https://github.com/Nera-Marketing",
+
+	"requires": "6.0",
+	"tested": "6.8",
+	"requires_php": "7.4",
+	"last_updated": "2026-06-24 00:00:00",
+
+	"upgrade_notice": "Shows the bundled plugin logo as the icon on the Updates and Plugins screens.",
+
+	"sections": {
+		"description": "<p>UK voluntary-code complaints handling for WooCommerce competition sites. Fluent Forms submissions are logged as private CPT records with SLA timeframes (acknowledgement and full-response deadlines), designated-email routing, and ADR escalation details. A Complaints page is auto-created on activation with configurable timeframe and ADR shortcodes. GDPR erasure requests anonymise complaint records in place (PII blanked) to preserve the regulatory record; retention auto-purge is off by default.</p><p>The submission form is built in Fluent Forms — import the bundled template under <strong>Theme Settings → Nera Features → Complaints</strong>.</p>",
+		"installation": "<p>Install and activate the plugin, then configure the feature under <strong>Theme Settings → Nera Features → Complaints</strong>. To import the bundled Fluent Forms template, click the <strong>Import Form</strong> button on that settings page. The Complaints page is created automatically on activation.</p>",
+		"changelog": "<p>Release notes: <a href=\"https://github.com/Nera-Marketing/nera-complaints-plugin/releases\">GitHub releases</a>.</p>"
+	}
+}

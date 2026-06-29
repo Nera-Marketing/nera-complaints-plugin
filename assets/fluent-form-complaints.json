@@ -1,0 +1,345 @@
+{
+  "title": "Complaints Form",
+  "form_fields": {
+    "fields": [
+      {
+        "index": 0,
+        "element": "input_name",
+        "attributes": {
+          "name": "names",
+          "data-type": "name-element"
+        },
+        "settings": {
+          "container_class": "",
+          "admin_field_label": "Name",
+          "conditional_logics": []
+        },
+        "fields": {
+          "first_name": {
+            "element": "input_text",
+            "attributes": {
+              "type": "text",
+              "name": "first_name",
+              "value": "",
+              "id": "",
+              "class": "",
+              "placeholder": "First Name",
+              "maxlength": ""
+            },
+            "settings": {
+              "container_class": "",
+              "label": "First Name",
+              "help_message": "",
+              "visible": true,
+              "label_placement": "top",
+              "validation_rules": {
+                "required": {
+                  "value": true,
+                  "message": "This field is required",
+                  "global": false
+                }
+              },
+              "conditional_logics": []
+            },
+            "editor_options": {
+              "template": "inputText"
+            }
+          },
+          "middle_name": {
+            "element": "input_text",
+            "attributes": {
+              "type": "text",
+              "name": "middle_name",
+              "value": "",
+              "id": "",
+              "class": "",
+              "placeholder": "Middle Name",
+              "maxlength": ""
+            },
+            "settings": {
+              "container_class": "",
+              "label": "Middle Name",
+              "help_message": "",
+              "visible": false,
+              "label_placement": "top",
+              "validation_rules": {
+                "required": {
+                  "value": false,
+                  "message": "This field is required",
+                  "global": false
+                }
+              },
+              "conditional_logics": []
+            },
+            "editor_options": {
+              "template": "inputText"
+            }
+          },
+          "last_name": {
+            "element": "input_text",
+            "attributes": {
+              "type": "text",
+              "name": "last_name",
+              "value": "",
+              "id": "",
+              "class": "",
+              "placeholder": "Last Name",
+              "maxlength": ""
+            },
+            "settings": {
+              "container_class": "",
+              "label": "Last Name",
+              "help_message": "",
+              "visible": true,
+              "label_placement": "top",
+              "validation_rules": {
+                "required": {
+                  "value": false,
+                  "message": "This field is required",
+                  "global": false
+                }
+              },
+              "conditional_logics": []
+            },
+            "editor_options": {
+              "template": "inputText"
+            }
+          }
+        },
+        "editor_options": {
+          "title": "Name Fields",
+          "element": "name-fields",
+          "icon_class": "ff-edit-name",
+          "template": "nameFields"
+        },
+        "uniqElKey": "el_nera_cmp_names"
+      },
+      {
+        "index": 1,
+        "element": "input_email",
+        "attributes": {
+          "type": "email",
+          "name": "email",
+          "value": "",
+          "id": "",
+          "class": "",
+          "placeholder": "Your email address"
+        },
+        "settings": {
+          "container_class": "",
+          "label": "Email Address",
+          "label_placement": "",
+          "help_message": "",
+          "admin_field_label": "",
+          "prefix_label": "",
+          "suffix_label": "",
+          "validation_rules": {
+            "required": {
+              "value": true,
+              "message": "Email address is required",
+              "global": false
+            },
+            "email": {
+              "value": true,
+              "message": "Please enter a valid email address",
+              "global": false
+            }
+          },
+          "conditional_logics": [],
+          "is_unique": "no",
+          "unique_validation_message": "Email address needs to be unique."
+        },
+        "editor_options": {
+          "title": "Email",
+          "icon_class": "ff-edit-email",
+          "template": "inputText"
+        },
+        "uniqElKey": "el_nera_cmp_email"
+      },
+      {
+        "index": 2,
+        "element": "input_text",
+        "attributes": {
+          "type": "text",
+          "name": "phone",
+          "value": "",
+          "id": "",
+          "class": "",
+          "placeholder": "Your phone number",
+          "maxlength": ""
+        },
+        "settings": {
+          "container_class": "",
+          "label": "Phone Number",
+          "label_placement": "",
+          "admin_field_label": "",
+          "help_message": "",
+          "prefix_label": "",
+          "suffix_label": "",
+          "validation_rules": {
+            "required": {
+              "value": false,
+              "message": "This field is required",
+              "global": false
+            }
+          },
+          "conditional_logics": [],
+          "is_unique": "no",
+          "unique_validation_message": "This value needs to be unique."
+        },
+        "editor_options": {
+          "title": "Simple Text",
+          "icon_class": "ff-edit-text",
+          "template": "inputText"
+        },
+        "uniqElKey": "el_nera_cmp_phone"
+      },
+      {
+        "index": 3,
+        "element": "input_text",
+        "attributes": {
+          "type": "text",
+          "name": "order_ref",
+          "value": "",
+          "id": "",
+          "class": "",
+          "placeholder": "e.g. 12345 or COMP-2026-001",
+          "maxlength": ""
+        },
+        "settings": {
+          "container_class": "",
+          "label": "Order or competition reference",
+          "label_placement": "",
+          "admin_field_label": "",
+          "help_message": "Enter the order number or competition reference related to your complaint, if applicable.",
+          "prefix_label": "",
+          "suffix_label": "",
+          "validation_rules": {
+            "required": {
+              "value": false,
+              "message": "This field is required",
+              "global": false
+            }
+          },
+          "conditional_logics": [],
+          "is_unique": "no",
+          "unique_validation_message": "This value needs to be unique."
+        },
+        "editor_options": {
+          "title": "Simple Text",
+          "icon_class": "ff-edit-text",
+          "template": "inputText"
+        },
+        "uniqElKey": "el_nera_cmp_order_ref"
+      },
+      {
+        "index": 4,
+        "element": "select",
+        "attributes": {
+          "name": "complaint_category",
+          "value": "",
+          "id": "",
+          "class": ""
+        },
+        "settings": {
+          "container_class": "",
+          "label": "Complaint Category",
+          "admin_field_label": "",
+          "help_message": "Please select the category that best describes your complaint.",
+          "label_placement": "",
+          "placeholder": "- Select a category -",
+          "dynamic_default_value": "",
+          "advanced_options": [
+            { "label": "Payment",   "value": "Payment",   "calc_value": "" },
+            { "label": "Prize",     "value": "Prize",     "calc_value": "" },
+            { "label": "Conduct",   "value": "Conduct",   "calc_value": "" },
+            { "label": "Technical", "value": "Technical", "calc_value": "" },
+            { "label": "Other",     "value": "Other",     "calc_value": "" }
+          ],
+          "calc_value_status": false,
+          "enable_image_input": false,
+          "values_visible": false,
+          "enable_select_2": "no",
+          "validation_rules": {
+            "required": {
+              "value": true,
+              "message": "Please select a complaint category",
+              "global": false
+            }
+          },
+          "conditional_logics": [],
+          "randomize_options": "no"
+        },
+        "editor_options": {
+          "title": "Dropdown",
+          "icon_class": "ff-edit-dropdown",
+          "element": "select",
+          "template": "select"
+        },
+        "uniqElKey": "el_nera_cmp_category"
+      },
+      {
+        "index": 5,
+        "element": "textarea",
+        "attributes": {
+          "name": "message",
+          "value": "",
+          "id": "",
+          "class": "",
+          "placeholder": "Please describe your complaint in as much detail as possible.",
+          "rows": 6,
+          "cols": 2,
+          "maxlength": ""
+        },
+        "settings": {
+          "container_class": "",
+          "label": "Your complaint",
+          "admin_field_label": "",
+          "label_placement": "",
+          "help_message": "",
+          "prefix_label": "",
+          "suffix_label": "",
+          "validation_rules": {
+            "required": {
+              "value": true,
+              "message": "Please describe your complaint",
+              "global": false
+            }
+          },
+          "conditional_logics": []
+        },
+        "editor_options": {
+          "title": "Text Area",
+          "icon_class": "ff-edit-textarea",
+          "template": "inputTextarea"
+        },
+        "uniqElKey": "el_nera_cmp_message"
+      }
+    ],
+    "submitButton": {
+      "uniqElKey": "el_nera_cmp_submit",
+      "element": "button",
+      "attributes": {
+        "type": "submit",
+        "class": ""
+      },
+      "settings": {
+        "align": "left",
+        "button_style": "default",
+        "container_class": "",
+        "help_message": "",
+        "background_color": "#1a7efb",
+        "button_size": "md",
+        "color": "#ffffff",
+        "button_ui": {
+          "type": "default",
+          "text": "Submit Complaint",
+          "img_url": ""
+        }
+      },
+      "editor_options": {
+        "title": "Submit Button"
+      }
+    }
+  }
+}

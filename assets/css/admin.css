@@ -1,0 +1,91 @@
+/**
+ * Nera Complaints Plugin — WP Admin styles.
+ *
+ * Scoped to wp-admin. Plain CSS (exempt from the Tailwind/theme lint).
+ * Covers: SLA badge pills, list-table column widths, status metabox polish.
+ */
+
+/* =========================================================================
+   SLA Badges
+   ========================================================================= */
+
+.nera-cmp-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 10px;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.6;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	white-space: nowrap;
+	vertical-align: middle;
+}
+
+/* Overdue — red */
+.nera-cmp-badge--overdue {
+	background-color: #fde8e8;
+	color: #c0392b;
+	border: 1px solid #f5a0a0;
+}
+
+/* Due soon — amber */
+.nera-cmp-badge--due {
+	background-color: #fef6e4;
+	color: #b45309;
+	border: 1px solid #f6d06a;
+}
+
+/* On track — green / neutral */
+.nera-cmp-badge--ok {
+	background-color: #eaf6ed;
+	color: #276749;
+	border: 1px solid #8fcca0;
+}
+
+/* Done — muted grey */
+.nera-cmp-badge--done {
+	background-color: #f0f0f1;
+	color: #6b7280;
+	border: 1px solid #d0d0d0;
+}
+
+/* =========================================================================
+   List table — column widths
+   ========================================================================= */
+
+.column-nera_cmp_reference {
+	width: 140px;
+}
+
+.column-nera_cmp_customer {
+	width: 180px;
+	word-break: break-word;
+}
+
+.column-nera_cmp_received {
+	width: 120px;
+	white-space: nowrap;
+}
+
+.column-nera_cmp_sla {
+	width: 200px;
+}
+
+/* =========================================================================
+   Export button alignment in the filter bar
+   ========================================================================= */
+
+.nera-cmp-export-btn {
+	vertical-align: top;
+	margin-left: 4px;
+}
+
+/* =========================================================================
+   Status metabox
+   ========================================================================= */
+
+#nera_cmp_status_metabox select {
+	width: 100%;
+	margin-top: 4px;
+}
