@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
-# release.sh — Build & release nera-spending-limit to its GitHub repo.
+# release.sh — Build & release nera-complaints-plugin to its GitHub repo.
 #
 # Usage:
 #   ./release.sh          # reads version from nera-complaints-plugin.php (Version header)

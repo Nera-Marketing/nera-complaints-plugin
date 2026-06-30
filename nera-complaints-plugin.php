@@ -3,7 +3,7 @@
  * Plugin Name: Nera – Complaints
  * Plugin URI: https://github.com/Nera-Marketing/nera-complaints-plugin
  * Description: UK voluntary-code complaints handling: footer-linked Complaints page, Fluent Forms submission logged as a private CPT with SLA timeframes, designated-email routing, ADR escalation, GDPR retention.
- * Version: 1.0.1
+ * Version: 1.0.2
  * Author: Nera
  * Text Domain: nera-complaints
  * Requires at least: 6.0
@@ -16,7 +16,7 @@ use YahnisElsts\PluginUpdateChecker\v5p5\Vcs\GitHubApi;
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'NERA_CMP_VERSION', '1.0.1' );
+define( 'NERA_CMP_VERSION', '1.0.2' );
 define( 'NERA_CMP_PLUGIN_FILE', __FILE__ );
 define( 'NERA_CMP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'NERA_CMP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -99,6 +99,8 @@ require_once NERA_CMP_PLUGIN_DIR . 'includes/class-sla.php';
 require_once NERA_CMP_PLUGIN_DIR . 'includes/class-emails.php';
 require_once NERA_CMP_PLUGIN_DIR . 'includes/class-fluent-bridge.php';
 require_once NERA_CMP_PLUGIN_DIR . 'includes/class-admin.php';
+require_once NERA_CMP_PLUGIN_DIR . 'includes/class-assets.php';
+require_once NERA_CMP_PLUGIN_DIR . 'includes/class-content.php';
 require_once NERA_CMP_PLUGIN_DIR . 'includes/class-shortcodes.php';
 require_once NERA_CMP_PLUGIN_DIR . 'includes/class-gdpr.php';
 
@@ -111,11 +113,18 @@ function nera_cmp_init() {
 	Nera_CMP_Settings::init();
 	Nera_CMP_CPT::init();
 	Nera_CMP_Admin::init();
+	Nera_CMP_Assets::init();
 	Nera_CMP_Shortcodes::init();
 	Nera_CMP_SLA::init();
 	Nera_CMP_Emails::init();
 	Nera_CMP_GDPR::init();
 	Nera_CMP_Fluent_Bridge::init();
+
+	// One-time: migrate the auto-created Complaints page so it renders the form
+	// shortcode instead of the old "paste your shortcode here" placeholder comment.
+	add_action( 'admin_init', array( 'Nera_CMP_Activator', 'maybe_migrate_page_form' ) );
+	// One-time: migrate legacy plain-HTML page content to the styled shortcode.
+	add_action( 'init', array( 'Nera_CMP_Activator', 'maybe_migrate_page_design' ), 20 );
 }
 add_action( 'plugins_loaded', 'nera_cmp_init', 20 );
 

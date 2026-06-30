@@ -149,12 +149,14 @@ class Nera_CMP_CPT {
 	public static function default_terms() {
 		return array(
 			'status'   => array(
-				'New'         => 'new',
+				'New'          => 'new',
+				'Read'         => 'read',
 				'Acknowledged' => 'acknowledged',
-				'In Progress' => 'in-progress',
-				'Resolved'    => 'resolved',
-				'Escalated'   => 'escalated',
-				'Closed'      => 'closed',
+				'In Progress'  => 'in-progress',
+				'Resolved'     => 'resolved',
+				'Escalated'    => 'escalated',
+				'Closed'       => 'closed',
+				'Trashed'      => 'trashed',
 			),
 			'category' => array(
 				'Payment'   => 'payment',

@@ -26,6 +26,10 @@ class Nera_CMP_Admin {
 		// the request targets admin-post.php directly).
 		add_action( 'admin_post_nera_cmp_export_csv', array( __CLASS__, 'export_csv' ) );
 
+		// Open-entry redirect: marks the complaint Read, then sends the admin to
+		// the Fluent Forms entry. Registered unconditionally (admin-post.php).
+		add_action( 'admin_post_nera_cmp_open_entry', array( __CLASS__, 'open_entry' ) );
+
 		if ( ! is_admin() ) {
 			return;
 		}
@@ -38,6 +42,9 @@ class Nera_CMP_Admin {
 		// Filtering.
 		add_action( 'restrict_manage_posts', array( __CLASS__, 'restrict_filters' ) );
 		add_action( 'pre_get_posts', array( __CLASS__, 'pre_get_posts' ) );
+
+		// Row action: link straight to the Fluent Forms entry.
+		add_filter( 'post_row_actions', array( __CLASS__, 'row_actions' ), 10, 2 );
 
 		// Meta box.
 		add_action( 'add_meta_boxes', array( __CLASS__, 'add_meta_boxes' ) );
@@ -88,7 +95,13 @@ class Nera_CMP_Admin {
 	public static function render_column( string $column, int $post_id ): void {
 		switch ( $column ) {
 			case 'nera_cmp_reference':
-				echo esc_html( (string) get_post_meta( $post_id, '_nera_cmp_reference', true ) );
+				$ref = (string) get_post_meta( $post_id, '_nera_cmp_reference', true );
+				$url = self::open_entry_url( $post_id );
+				if ( '' !== $url ) {
+					echo '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener"><strong>' . esc_html( $ref ) . '</strong></a>';
+				} else {
+					echo '<strong>' . esc_html( $ref ) . '</strong>';
+				}
 				break;
 
 			case 'nera_cmp_customer':
@@ -122,6 +135,102 @@ class Nera_CMP_Admin {
 				self::render_sla_badges( $post_id );
 				break;
 		}
+	}
+
+	/**
+	 * Build the Fluent Forms entries URL for a complaint.
+	 *
+	 * Deep-links to the specific entry when the form + entry IDs are stored;
+	 * otherwise to the linked form's entries list; '' when no form is resolvable.
+	 *
+	 * @param int $post_id Complaint post ID.
+	 * @return string
+	 */
+	private static function fluent_entry_url( int $post_id ): string {
+		$form_id = (int) get_post_meta( $post_id, '_nera_cmp_fluent_form_id', true );
+		if ( $form_id <= 0 && class_exists( 'Nera_CMP_Settings' ) ) {
+			$form_id = (int) Nera_CMP_Settings::form_id();
+		}
+		if ( $form_id <= 0 ) {
+			return '';
+		}
+
+		$entries_url = admin_url( 'admin.php?page=fluent_forms&route=entries&form_id=' . $form_id );
+		$entry_id    = (int) get_post_meta( $post_id, '_nera_cmp_fluent_entry_id', true );
+
+		return $entry_id > 0 ? $entries_url . '#/entries/' . $entry_id : $entries_url;
+	}
+
+	/**
+	 * Nonced admin-post URL that marks the complaint Read, then redirects to the
+	 * Fluent entry. Returns '' when there is no Fluent entry to open.
+	 *
+	 * @param int $post_id Complaint post ID.
+	 * @return string
+	 */
+	private static function open_entry_url( int $post_id ): string {
+		if ( '' === self::fluent_entry_url( $post_id ) ) {
+			return '';
+		}
+		return wp_nonce_url(
+			admin_url( 'admin-post.php?action=nera_cmp_open_entry&complaint=' . $post_id ),
+			'nera_cmp_open_entry_' . $post_id
+		);
+	}
+
+	/**
+	 * admin-post handler: mark the complaint Read (first open only) and redirect
+	 * to its Fluent Forms entry.
+	 *
+	 * @return void
+	 */
+	public static function open_entry(): void {
+		$post_id = isset( $_GET['complaint'] ) ? absint( $_GET['complaint'] ) : 0;
+
+		// Use the complaints management cap (private CPT posts make the per-post
+		// edit_post meta cap require edit_private_nera_complaints, which is not granted).
+		if ( $post_id <= 0 || ! current_user_can( 'edit_nera_complaints' ) ) {
+			wp_die( esc_html__( 'You do not have permission to view this entry.', 'nera-complaints' ) );
+		}
+
+		check_admin_referer( 'nera_cmp_open_entry_' . $post_id );
+
+		// Mark Read on first open — never override a later workflow status.
+		if ( class_exists( 'Nera_CMP_Record' ) ) {
+			$current = Nera_CMP_Record::current_status( $post_id );
+			if ( in_array( $current, array( '', 'new' ), true ) ) {
+				Nera_CMP_Record::set_status( $post_id, 'read', __( '(opened Fluent Forms entry).', 'nera-complaints' ) );
+			}
+		}
+
+		$target = self::fluent_entry_url( $post_id );
+		if ( '' === $target ) {
+			$target = (string) get_edit_post_link( $post_id, '' );
+		}
+
+		wp_safe_redirect( $target );
+		exit;
+	}
+
+	/**
+	 * Add a "View Fluent entry" row action on the complaints list.
+	 *
+	 * @param array    $actions Existing row actions.
+	 * @param \WP_Post $post    Current post.
+	 * @return array
+	 */
+	public static function row_actions( array $actions, \WP_Post $post ): array {
+		if ( Nera_CMP_CPT::POST_TYPE !== $post->post_type ) {
+			return $actions;
+		}
+
+		$url = self::open_entry_url( (int) $post->ID );
+		if ( '' !== $url ) {
+			$actions['nera_cmp_view_entry'] = '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">'
+				. esc_html__( 'View Fluent entry', 'nera-complaints' ) . '</a>';
+		}
+
+		return $actions;
 	}
 
 	/**
@@ -332,6 +441,16 @@ class Nera_CMP_Admin {
 		// Remove the default hierarchical checkbox meta box for complaint_status.
 		remove_meta_box( 'complaint_statusdiv', Nera_CMP_CPT::POST_TYPE, 'side' );
 
+		// Link to the original submission in Fluent Forms (full content lives there).
+		add_meta_box(
+			'nera_cmp_fluent_metabox',
+			esc_html__( 'Form submission', 'nera-complaints' ),
+			array( __CLASS__, 'render_fluent_metabox' ),
+			Nera_CMP_CPT::POST_TYPE,
+			'side',
+			'high'
+		);
+
 		// Add our single-select status meta box.
 		add_meta_box(
 			'nera_cmp_status_metabox',
@@ -341,6 +460,42 @@ class Nera_CMP_Admin {
 			'side',
 			'high'
 		);
+	}
+
+	/**
+	 * Render the "Form submission" meta box: links to the originating Fluent Forms
+	 * entry (where the full submitted content lives) and to all entries for the
+	 * complaints form linked in Theme Settings.
+	 *
+	 * @param \WP_Post $post Current post object.
+	 * @return void
+	 */
+	public static function render_fluent_metabox( \WP_Post $post ): void {
+		$post_id  = (int) $post->ID;
+		$form_id  = (int) get_post_meta( $post_id, '_nera_cmp_fluent_form_id', true );
+		if ( $form_id <= 0 && class_exists( 'Nera_CMP_Settings' ) ) {
+			$form_id = (int) Nera_CMP_Settings::form_id();
+		}
+		$entry_id = (int) get_post_meta( $post_id, '_nera_cmp_fluent_entry_id', true );
+
+		if ( $form_id <= 0 ) {
+			echo '<p>' . esc_html__( 'No Fluent Forms form is linked in Theme Settings → Nera Features → Complaints.', 'nera-complaints' ) . '</p>';
+			return;
+		}
+
+		$entries_url = admin_url( 'admin.php?page=fluent_forms&route=entries&form_id=' . $form_id );
+
+		echo '<p>' . esc_html__( 'The full submitted content is stored in Fluent Forms.', 'nera-complaints' ) . '</p>';
+
+		if ( $entry_id > 0 ) {
+			$open_url = self::open_entry_url( $post_id );
+			echo '<p><a class="button button-primary" href="' . esc_url( $open_url ) . '" target="_blank" rel="noopener">'
+				. esc_html__( 'View this entry in Fluent Forms', 'nera-complaints' ) . '</a></p>';
+			echo '<p class="description">' . esc_html( sprintf( /* translators: %d: Fluent Forms entry ID */ __( 'Fluent Forms entry #%d — opening marks this complaint Read.', 'nera-complaints' ), $entry_id ) ) . '</p>';
+		}
+
+		echo '<p><a href="' . esc_url( $entries_url ) . '" target="_blank" rel="noopener">'
+			. esc_html__( 'View all complaint form entries', 'nera-complaints' ) . '</a></p>';
 	}
 
 	/**
@@ -369,7 +524,7 @@ class Nera_CMP_Admin {
 
 		if ( is_array( $terms ) && ! empty( $terms ) ) {
 			// Use the contract-defined order for the status terms.
-			$ordered_slugs = array( 'new', 'acknowledged', 'in-progress', 'resolved', 'escalated', 'closed' );
+			$ordered_slugs = array( 'new', 'read', 'acknowledged', 'in-progress', 'resolved', 'escalated', 'closed', 'trashed' );
 			$terms_by_slug = array();
 			foreach ( $terms as $term ) {
 				$terms_by_slug[ $term->slug ] = $term;
@@ -430,8 +585,10 @@ class Nera_CMP_Admin {
 			return;
 		}
 
-		// Capability check.
-		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		// Capability check. Use the management cap: complaints are private CPT posts,
+		// so the per-post edit_post meta cap would require edit_private_nera_complaints
+		// (not granted), blocking status saves even for administrators.
+		if ( ! current_user_can( 'edit_nera_complaints' ) ) {
 			return;
 		}
 

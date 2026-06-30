@@ -202,6 +202,103 @@ class Nera_CMP_Record {
 		);
 	}
 
+	/**
+	 * Find a complaint post ID by its originating Fluent Forms entry ID.
+	 *
+	 * @param int $entry_id Fluent Forms submission/entry ID.
+	 * @return int Complaint post ID, or 0 when not found.
+	 */
+	public static function find_by_entry( int $entry_id ): int {
+		if ( $entry_id <= 0 ) {
+			return 0;
+		}
+		$ids = get_posts(
+			array(
+				'post_type'      => self::post_type(),
+				'post_status'    => 'any',
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+				'meta_query'     => array(
+					array(
+						'key'   => '_nera_cmp_fluent_entry_id',
+						'value' => $entry_id,
+					),
+				),
+			)
+		);
+		return ! empty( $ids ) ? (int) $ids[0] : 0;
+	}
+
+	/**
+	 * Current complaint_status slug for a post ('' when none).
+	 *
+	 * @param int $post_id Complaint post ID.
+	 * @return string
+	 */
+	public static function current_status( int $post_id ): string {
+		$tax   = class_exists( 'Nera_CMP_CPT' ) ? Nera_CMP_CPT::TAX_STATUS : 'complaint_status';
+		$terms = wp_get_object_terms( $post_id, $tax, array( 'fields' => 'slugs' ) );
+		return ( is_array( $terms ) && ! empty( $terms ) ) ? (string) $terms[0] : '';
+	}
+
+	/**
+	 * Set a complaint's status, logging an audit note when it actually changes.
+	 *
+	 * @param int    $post_id  Complaint post ID.
+	 * @param string $new_slug Target complaint_status slug (term is auto-created if missing).
+	 * @param string $context  Optional suffix appended to the audit note (e.g. provenance).
+	 * @return bool True when the status changed, false otherwise.
+	 */
+	public static function set_status( int $post_id, string $new_slug, string $context = '' ): bool {
+		$tax = class_exists( 'Nera_CMP_CPT' ) ? Nera_CMP_CPT::TAX_STATUS : 'complaint_status';
+
+		if ( class_exists( 'Nera_CMP_CPT' ) ) {
+			Nera_CMP_CPT::ensure_term( $new_slug, $tax );
+		}
+
+		$new_term = get_term_by( 'slug', $new_slug, $tax );
+		if ( ! $new_term || is_wp_error( $new_term ) ) {
+			return false;
+		}
+
+		$old_slug = self::current_status( $post_id );
+		if ( $old_slug === $new_slug ) {
+			return false;
+		}
+
+		wp_set_object_terms( $post_id, $new_slug, $tax, false );
+
+		$old_term  = $old_slug ? get_term_by( 'slug', $old_slug, $tax ) : null;
+		$old_label = ( $old_term && ! is_wp_error( $old_term ) ) ? $old_term->name : ( '' !== $old_slug ? $old_slug : __( '(none)', 'nera-complaints' ) );
+
+		$note = sprintf(
+			/* translators: 1: old status label, 2: new status label */
+			__( 'Status changed from %1$s to %2$s', 'nera-complaints' ),
+			$old_label,
+			$new_term->name
+		);
+		if ( '' !== $context ) {
+			$note .= ' ' . $context;
+		}
+
+		$uid = function_exists( 'get_current_user_id' ) ? get_current_user_id() : 0;
+
+		wp_insert_comment(
+			array(
+				'comment_post_ID'  => $post_id,
+				'comment_type'     => 'nera_cmp_note',
+				'comment_content'  => $note,
+				'user_id'          => $uid,
+				'comment_approved' => 1,
+			)
+		);
+
+		update_post_meta( $post_id, '_nera_cmp_status_changed_at', current_time( 'timestamp' ) );
+		update_post_meta( $post_id, '_nera_cmp_status_changed_by', $uid );
+
+		return true;
+	}
+
 	// ------------------------------------------------------------------
 	// Helpers
 	// ------------------------------------------------------------------

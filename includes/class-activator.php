@@ -21,42 +21,7 @@ class Nera_CMP_Activator {
 	 * @return string
 	 */
 	protected static function default_page_content() {
-		return '
-<h2>Our complaints process</h2>
-<p>We take all complaints seriously and aim to resolve them as quickly and fairly as possible. This page explains how to raise a complaint, what you can expect from us at each stage, and what to do if you remain dissatisfied after our final response.</p>
-
-<h3>How to raise a complaint</h3>
-<p>You can submit a complaint using the form below. Alternatively, you can email or write to us using the contact details found in our <a href="/terms-and-conditions/">Terms and Conditions</a>. All complaints are logged, tracked, and handled by a dedicated member of our team.</p>
-
-<h3>What to include in your complaint</h3>
-<p>To help us investigate quickly, please include:</p>
-<ul>
-<li>Your full name and contact details (email address and phone number).</li>
-<li>Your order reference number, if applicable.</li>
-<li>A clear description of what went wrong and when it happened.</li>
-<li>Details of any steps you have already taken to resolve the issue.</li>
-<li>What outcome you are seeking.</li>
-</ul>
-
-<h3>What happens next</h3>
-<p>Once we receive your complaint we will review it and keep you updated throughout the process. Our target timeframes are:</p>
-
-[nera_complaints_timeframes]
-
-<p>If your complaint is complex and we need longer to investigate, we will contact you to explain why and give you a revised timescale.</p>
-
-<h3>Submit your complaint</h3>
-<p>Please use the form below to submit your complaint. All fields marked as required must be completed before we can begin an investigation.</p>
-
-<!-- ADMIN: paste your Fluent Form shortcode here, e.g. [fluentform id="1"] — replace the ID with the one generated after importing the bundled complaints form via the plugin settings page. -->
-
-<h3>If you are still not satisfied</h3>
-<p>If you have received our final response and remain dissatisfied, you have the right to refer your complaint to an independent Alternative Dispute Resolution (ADR) body. Our designated ADR provider is shown below. You must refer your complaint to the ADR body within 12 months of receiving our final response.</p>
-
-[nera_complaints_adr]
-
-<p>Using the ADR service is free of charge to consumers. Referring a complaint to the ADR body does not affect your statutory rights.</p>
-';
+		return '[nera_complaints_page]';
 	}
 
 	/**
@@ -126,6 +91,106 @@ class Nera_CMP_Activator {
 		if ( $page_id && ! is_wp_error( $page_id ) ) {
 			update_option( 'nera_cmp_page_id', (int) $page_id );
 		}
+	}
+
+	/**
+	 * One-time migration: replace the legacy "paste your Fluent Form shortcode"
+	 * placeholder comment on the Complaints page with the [nera_complaints_form]
+	 * shortcode, so the form renders without the admin editing the page.
+	 *
+	 * Idempotent and guarded by an option so it runs at most once. Leaves the page
+	 * untouched if the admin has already customised it (no placeholder comment) or
+	 * the shortcode is already present.
+	 *
+	 * @return void
+	 */
+	public static function maybe_migrate_page_form() {
+		if ( get_option( 'nera_cmp_page_form_migrated' ) ) {
+			return;
+		}
+
+		$page_id = (int) get_option( 'nera_cmp_page_id', 0 );
+		if ( $page_id <= 0 ) {
+			$page    = get_page_by_path( 'complaints' );
+			$page_id = $page ? (int) $page->ID : 0;
+		}
+
+		if ( $page_id <= 0 ) {
+			update_option( 'nera_cmp_page_form_migrated', 1 );
+			return;
+		}
+
+		$post = get_post( $page_id );
+		if ( ! $post ) {
+			update_option( 'nera_cmp_page_form_migrated', 1 );
+			return;
+		}
+
+		$content = (string) $post->post_content;
+
+		// Already has the shortcode, or admin removed the placeholder — leave it.
+		if ( false === strpos( $content, '[nera_complaints_form]' )
+			&& preg_match( '/<!--\s*ADMIN:.*?-->/s', $content ) ) {
+			$new = preg_replace( '/<!--\s*ADMIN:.*?-->/s', '[nera_complaints_form]', $content, 1 );
+			if ( $new && $new !== $content ) {
+				wp_update_post(
+					array(
+						'ID'           => $page_id,
+						'post_content' => $new,
+					)
+				);
+			}
+		}
+
+		update_option( 'nera_cmp_page_form_migrated', 1 );
+	}
+
+	/**
+	 * One-time migration: replace legacy plain-HTML complaints page content with
+	 * the styled [nera_complaints_page] shortcode.
+	 *
+	 * @return void
+	 */
+	public static function maybe_migrate_page_design() {
+		if ( get_option( 'nera_cmp_page_design_migrated' ) ) {
+			return;
+		}
+
+		$page_id = (int) get_option( 'nera_cmp_page_id', 0 );
+		if ( $page_id <= 0 ) {
+			$page    = get_page_by_path( 'complaints' );
+			$page_id = $page ? (int) $page->ID : 0;
+		}
+
+		if ( $page_id <= 0 ) {
+			update_option( 'nera_cmp_page_design_migrated', 1 );
+			return;
+		}
+
+		$post = get_post( $page_id );
+		if ( ! $post ) {
+			update_option( 'nera_cmp_page_design_migrated', 1 );
+			return;
+		}
+
+		$content = (string) $post->post_content;
+
+		if ( has_shortcode( $content, 'nera_complaints_page' ) ) {
+			update_option( 'nera_cmp_page_design_migrated', 1 );
+			return;
+		}
+
+		// Only replace the plugin's default HTML layout — leave customised pages alone.
+		if ( false !== strpos( $content, 'Our complaints process' ) ) {
+			wp_update_post(
+				array(
+					'ID'           => $page_id,
+					'post_content' => self::default_page_content(),
+				)
+			);
+		}
+
+		update_option( 'nera_cmp_page_design_migrated', 1 );
 	}
 
 	/**

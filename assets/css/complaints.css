@@ -1,0 +1,458 @@
+/**
+ * Nera – Complaints
+ * Front-end stylesheet for .nera-cmp-* components.
+ *
+ * Uses CSS custom properties with literal fallbacks so the stylesheet works on
+ * pages where the theme's Tailwind build has not been loaded.
+ *
+ * Token reference (defined by nera-competitions-standard theme):
+ *   --color-primary          default #1313ec
+ *   --color-primary-dark     default #0d0da8
+ *   --color-background-dark  default #101022
+ *   --color-text-primary     default #0d0d1b
+ *   --color-text-secondary   default #64748b
+ *   --color-surface          default #fff
+ *   --color-gray-200         default #e5e7eb
+ *
+ * DO NOT use Tailwind utility classes here.
+ */
+
+/* =============================================================================
+   Page shell
+   ============================================================================= */
+
+.nera-cmp-page {
+	max-width: 100%;
+	width: 100%;
+	margin: 0;
+	padding: 0.5rem 0 3rem;
+	color: var(--color-text-primary, #0d0d1b);
+}
+
+/* =============================================================================
+   Hero
+   ============================================================================= */
+
+.nera-cmp-hero {
+	margin-bottom: 2.5rem;
+	padding-bottom: 1.75rem;
+	border-bottom: 1px solid var(--color-gray-200, #e5e7eb);
+}
+
+.nera-cmp-hero__eyebrow {
+	margin: 0 0 0.5rem;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--color-primary, #1313ec);
+}
+
+.nera-cmp-hero__title {
+	margin: 0 0 0.75rem;
+	font-size: clamp(1.75rem, 4vw, 2.25rem);
+	font-weight: 800;
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+	color: var(--color-text-primary, #0d0d1b);
+}
+
+.nera-cmp-hero__lede {
+	margin: 0;
+	font-size: 1.0625rem;
+	line-height: 1.7;
+	color: var(--color-text-secondary, #64748b);
+}
+
+/* =============================================================================
+   Sections
+   ============================================================================= */
+
+.nera-cmp-section {
+	margin-bottom: 2.5rem;
+}
+
+.nera-cmp-section__title {
+	margin: 0 0 0.75rem;
+	font-size: 1.25rem;
+	font-weight: 700;
+	color: var(--color-text-primary, #0d0d1b);
+}
+
+.nera-cmp-section__intro {
+	margin: 0 0 1rem;
+	font-size: 0.9375rem;
+	line-height: 1.65;
+	color: var(--color-text-secondary, #64748b);
+}
+
+.nera-cmp-section__note {
+	margin: 1rem 0 0;
+	font-size: 0.875rem;
+	line-height: 1.6;
+	color: var(--color-text-secondary, #64748b);
+}
+
+.nera-cmp-terms-link {
+	margin: 0;
+}
+
+.nera-cmp-terms-link a {
+	color: var(--color-primary, #1313ec);
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.nera-cmp-terms-link a:hover,
+.nera-cmp-terms-link a:focus {
+	color: var(--color-primary-dark, #0d0da8);
+}
+
+/* =============================================================================
+   Checklist
+   ============================================================================= */
+
+.nera-cmp-checklist {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.625rem;
+}
+
+.nera-cmp-checklist__item {
+	position: relative;
+	padding: 0.875rem 1rem 0.875rem 2.5rem;
+	background: var(--color-surface, #fff);
+	border: 1px solid var(--color-gray-200, #e5e7eb);
+	border-radius: 0.625rem;
+	font-size: 0.9375rem;
+	line-height: 1.55;
+	color: var(--color-text-primary, #0d0d1b);
+}
+
+.nera-cmp-checklist__item::before {
+	content: "";
+	position: absolute;
+	left: 1rem;
+	top: 1.125rem;
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 50%;
+	background: var(--color-primary, #1313ec);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary, #1313ec) 18%, transparent);
+}
+
+/* =============================================================================
+   Process timeline
+   ============================================================================= */
+
+.nera-cmp-process {
+	list-style: none;
+	margin: 0 0 1.5rem;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+	counter-reset: nera-cmp-step;
+}
+
+.nera-cmp-process__step {
+	position: relative;
+	display: grid;
+	gap: 0.2rem;
+	padding: 0 0 1.25rem 2.75rem;
+	counter-increment: nera-cmp-step;
+}
+
+.nera-cmp-process__step::before {
+	content: counter(nera-cmp-step);
+	position: absolute;
+	left: 0;
+	top: 0.1rem;
+	width: 1.75rem;
+	height: 1.75rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	background: var(--color-primary, #1313ec);
+	color: #fff;
+	font-size: 0.75rem;
+	font-weight: 700;
+	line-height: 1;
+	z-index: 1;
+}
+
+.nera-cmp-process__step:not(:last-child)::after {
+	content: "";
+	position: absolute;
+	left: 0.8125rem;
+	top: 2rem;
+	bottom: 0;
+	width: 2px;
+	background: var(--color-gray-200, #e5e7eb);
+}
+
+.nera-cmp-process__label {
+	font-size: 0.9375rem;
+	font-weight: 700;
+	color: var(--color-text-primary, #0d0d1b);
+}
+
+.nera-cmp-process__detail {
+	font-size: 0.875rem;
+	line-height: 1.55;
+	color: var(--color-text-secondary, #64748b);
+}
+
+/* =============================================================================
+   SLA timeframes
+   ============================================================================= */
+
+.nera-cmp-sla {
+	margin-top: 0.5rem;
+}
+
+.nera-cmp-sla__grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.75rem;
+	margin-bottom: 0.75rem;
+}
+
+.nera-cmp-sla__item {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	padding: 1rem 1.125rem;
+	background: color-mix(in srgb, var(--color-primary, #1313ec) 6%, #fff);
+	border: 1px solid color-mix(in srgb, var(--color-primary, #1313ec) 20%, var(--color-gray-200, #e5e7eb));
+	border-radius: 0.75rem;
+}
+
+.nera-cmp-sla__value {
+	font-size: 2rem;
+	font-weight: 800;
+	line-height: 1;
+	letter-spacing: -0.03em;
+	color: var(--color-primary, #1313ec);
+}
+
+.nera-cmp-sla__unit {
+	margin-top: 0.15rem;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: var(--color-text-secondary, #64748b);
+}
+
+.nera-cmp-sla__label {
+	margin-top: 0.5rem;
+	font-size: 0.875rem;
+	font-weight: 700;
+	color: var(--color-text-primary, #0d0d1b);
+}
+
+.nera-cmp-sla__summary {
+	margin: 0;
+	font-size: 0.875rem;
+	line-height: 1.6;
+	color: var(--color-text-secondary, #64748b);
+}
+
+/* Legacy class kept for pages still using the old shortcode wrapper alone */
+.nera-cmp-timeframes {
+	margin: 1rem 0;
+	padding: 1rem 1.125rem;
+	background: color-mix(in srgb, var(--color-primary, #1313ec) 6%, #fff);
+	border: 1px solid color-mix(in srgb, var(--color-primary, #1313ec) 20%, var(--color-gray-200, #e5e7eb));
+	border-radius: 0.75rem;
+	font-size: 0.9375rem;
+	line-height: 1.6;
+	color: var(--color-text-primary, #0d0d1b);
+}
+
+/* =============================================================================
+   Form card
+   ============================================================================= */
+
+.nera-cmp-form-card {
+	background: var(--color-surface, #fff);
+	border: 1px solid var(--color-gray-200, #e5e7eb);
+	border-radius: 1rem;
+	padding: 1.5rem;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04), 0 8px 24px -12px rgba(0, 0, 0, 0.1);
+}
+
+.nera-cmp-form-notice {
+	padding: 1rem 1.25rem;
+	border: 1px dashed #b91c1c;
+	border-radius: 0.625rem;
+	color: #b91c1c;
+	background: #fef2f2;
+	font-size: 0.875rem;
+	line-height: 1.5;
+}
+
+/* Fluent Forms — scoped overrides inside the complaints page */
+.nera-cmp-page .fluentform,
+.nera-cmp-form-card .fluentform {
+	--fluentform-primary: var(--color-primary, #1313ec);
+}
+
+.nera-cmp-page .ff-el-form-control,
+.nera-cmp-form-card .ff-el-form-control {
+	border-radius: 0.5rem;
+	border-color: var(--color-gray-200, #e5e7eb);
+	font-size: 0.9375rem;
+}
+
+.nera-cmp-page .ff-el-form-control:focus,
+.nera-cmp-form-card .ff-el-form-control:focus {
+	border-color: var(--color-primary, #1313ec);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary, #1313ec) 20%, transparent);
+	outline: none;
+}
+
+.nera-cmp-page .ff-btn-submit,
+.nera-cmp-form-card .ff-btn-submit {
+	background: var(--color-primary, #1313ec) !important;
+	border-color: var(--color-primary, #1313ec) !important;
+	border-radius: 0.5rem !important;
+	font-weight: 600 !important;
+	padding: 0.75rem 1.5rem !important;
+	transition: background 0.15s ease;
+}
+
+.nera-cmp-page .ff-btn-submit:hover,
+.nera-cmp-page .ff-btn-submit:focus,
+.nera-cmp-form-card .ff-btn-submit:hover,
+.nera-cmp-form-card .ff-btn-submit:focus {
+	background: var(--color-primary-dark, #0d0da8) !important;
+	border-color: var(--color-primary-dark, #0d0da8) !important;
+}
+
+.nera-cmp-page .ff-el-input--label label,
+.nera-cmp-form-card .ff-el-input--label label {
+	font-weight: 600;
+	font-size: 0.875rem;
+	color: var(--color-text-primary, #0d0d1b);
+}
+
+/* =============================================================================
+   ADR card
+   ============================================================================= */
+
+.nera-cmp-adr-card {
+	background: var(--color-surface, #fff);
+	border: 1px solid var(--color-gray-200, #e5e7eb);
+	border-left: 4px solid var(--color-background-dark, #101022);
+	border-radius: 0.75rem;
+	padding: 1.25rem 1.5rem;
+}
+
+.nera-cmp-adr-card__heading {
+	margin: 0 0 1rem;
+	font-size: 0.8125rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--color-text-secondary, #64748b);
+}
+
+.nera-cmp-adr-card__details {
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+.nera-cmp-adr-card__row {
+	display: grid;
+	grid-template-columns: 6rem 1fr;
+	gap: 0.75rem;
+	align-items: baseline;
+}
+
+.nera-cmp-adr-card__row dt {
+	margin: 0;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: var(--color-text-secondary, #64748b);
+}
+
+.nera-cmp-adr-card__row dd {
+	margin: 0;
+	font-size: 0.9375rem;
+	line-height: 1.5;
+	color: var(--color-text-primary, #0d0d1b);
+	word-break: break-word;
+}
+
+.nera-cmp-adr-card__row a {
+	color: var(--color-primary, #1313ec);
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.nera-cmp-adr-card__row a:hover,
+.nera-cmp-adr-card__row a:focus {
+	color: var(--color-primary-dark, #0d0da8);
+}
+
+/* Legacy ADR wrapper */
+.nera-cmp-adr {
+	padding: 1rem 1.25rem;
+	background: var(--color-surface, #fff);
+	border: 1px solid var(--color-gray-200, #e5e7eb);
+	border-radius: 0.75rem;
+	font-size: 0.9375rem;
+	line-height: 1.6;
+}
+
+/* =============================================================================
+   ADR section tone
+   ============================================================================= */
+
+.nera-cmp-section--adr {
+	padding-top: 0.5rem;
+	border-top: 1px solid var(--color-gray-200, #e5e7eb);
+}
+
+/* =============================================================================
+   Accessibility & motion
+   ============================================================================= */
+
+.nera-cmp-page a:focus-visible,
+.nera-cmp-form-card a:focus-visible {
+	outline: 2px solid var(--color-primary, #1313ec);
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.nera-cmp-page .ff-btn-submit {
+		transition: none;
+	}
+}
+
+/* =============================================================================
+   Responsive
+   ============================================================================= */
+
+@media (max-width: 640px) {
+	.nera-cmp-sla__grid {
+		grid-template-columns: 1fr;
+	}
+
+	.nera-cmp-adr-card__row {
+		grid-template-columns: 1fr;
+		gap: 0.2rem;
+	}
+
+	.nera-cmp-form-card {
+		padding: 1.125rem;
+	}
+}

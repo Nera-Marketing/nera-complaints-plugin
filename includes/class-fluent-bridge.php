@@ -39,6 +39,59 @@ class Nera_CMP_Fluent_Bridge {
 			10,
 			2
 		);
+
+		// Mirror the Fluent entry status onto the linked complaint:
+		//   read → Read, unread → New, trashed → Trashed.
+		add_action(
+			'fluentform/after_submission_status_update',
+			array( __CLASS__, 'on_entry_status_update' ),
+			10,
+			2
+		);
+	}
+
+	/**
+	 * Sync a Fluent entry's status change to its linked complaint.
+	 *
+	 * Mapping: read → 'read', unread → 'new', trashed → 'trashed'. read/unread
+	 * only apply while the complaint is still in an early state (new/read/trashed)
+	 * so they never overwrite a manual workflow status (acknowledged/in-progress/
+	 * resolved/escalated/closed). The complaint post itself is never trashed here —
+	 * only its status — so real deletion stays a deliberate action in the list.
+	 *
+	 * @param int    $submissionId Fluent Forms entry ID.
+	 * @param string $status       New Fluent entry status.
+	 * @return void
+	 */
+	public static function on_entry_status_update( $submissionId, $status ) {
+		$map = array(
+			'read'    => 'read',
+			'unread'  => 'new',
+			'trashed' => 'trashed',
+		);
+
+		$status = (string) $status;
+		if ( ! isset( $map[ $status ] ) ) {
+			return; // favorites / other — ignore.
+		}
+
+		$post_id = Nera_CMP_Record::find_by_entry( (int) $submissionId );
+		if ( $post_id <= 0 ) {
+			return;
+		}
+
+		$target  = $map[ $status ];
+		$current = Nera_CMP_Record::current_status( $post_id );
+
+		// Guard read/unread so they don't clobber a manual workflow status.
+		if ( 'trashed' !== $target ) {
+			$early = array( '', 'new', 'read', 'trashed' );
+			if ( ! in_array( $current, $early, true ) ) {
+				return;
+			}
+		}
+
+		Nera_CMP_Record::set_status( $post_id, $target, __( '(synced from Fluent Forms entry).', 'nera-complaints' ) );
 	}
 
 	// ── Public hook callbacks ─────────────────────────────────────────────────
