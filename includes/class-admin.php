@@ -523,8 +523,11 @@ class Nera_CMP_Admin {
 		echo '<select name="nera_cmp_status_slug" id="nera_cmp_status_slug" style="width:100%">';
 
 		if ( is_array( $terms ) && ! empty( $terms ) ) {
-			// Use the contract-defined order for the status terms.
-			$ordered_slugs = array( 'new', 'read', 'acknowledged', 'in-progress', 'resolved', 'escalated', 'closed', 'trashed' );
+			// The complaint status set is intentionally narrowed to the three
+			// "mailbox" statuses that mirror the Fluent Forms entry status
+			// (unread → new, read → read, trashed → trashed). Only these render,
+			// even if legacy workflow terms still linger in the taxonomy.
+			$ordered_slugs = array( 'new', 'read', 'trashed' );
 			$terms_by_slug = array();
 			foreach ( $terms as $term ) {
 				$terms_by_slug[ $term->slug ] = $term;
@@ -541,18 +544,6 @@ class Nera_CMP_Admin {
 					selected( $current_slug, $term->slug, false ),
 					esc_html( $term->name )
 				);
-			}
-
-			// Any terms not in the ordered list (future-proof).
-			foreach ( $terms as $term ) {
-				if ( ! in_array( $term->slug, $ordered_slugs, true ) ) {
-					printf(
-						'<option value="%s"%s>%s</option>',
-						esc_attr( $term->slug ),
-						selected( $current_slug, $term->slug, false ),
-						esc_html( $term->name )
-					);
-				}
 			}
 		}
 

@@ -3,7 +3,7 @@
  * Plugin Name: Nera – Complaints
  * Plugin URI: https://github.com/Nera-Marketing/nera-complaints-plugin
  * Description: UK voluntary-code complaints handling: footer-linked Complaints page, Fluent Forms submission logged as a private CPT with SLA timeframes, designated-email routing, ADR escalation, GDPR retention.
- * Version: 1.0.2
+ * Version: 1.0.3
  * Author: Nera
  * Text Domain: nera-complaints
  * Requires at least: 6.0
@@ -16,7 +16,7 @@ use YahnisElsts\PluginUpdateChecker\v5p5\Vcs\GitHubApi;
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'NERA_CMP_VERSION', '1.0.2' );
+define( 'NERA_CMP_VERSION', '1.0.3' );
 define( 'NERA_CMP_PLUGIN_FILE', __FILE__ );
 define( 'NERA_CMP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'NERA_CMP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
